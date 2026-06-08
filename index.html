@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Mini ATM System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="atm-container">
+        <!-- Notification Toast -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- SCREEN: WELCOME -->
+        <div id="screen-welcome" class="screen active">
+            <div class="icon-container bounce">
+                <i class="ri-bank-card-fill"></i>
+            </div>
+            <h1>Secure Mini ATM</h1>
+            <p class="subtitle">Fast | Simple | Secure Banking</p>
+            <button class="btn-primary" onclick="app.showScreen('screen-login')">Insert Card</button>
+        </div>
+
+        <!-- SCREEN: LOGIN -->
+        <div id="screen-login" class="screen hidden">
+            <h2>User Login</h2>
+            <p>Enter your 4-digit PIN</p>
+            
+            <div class="pin-display">
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+            </div>
+
+            <div class="keypad">
+                <button onclick="app.pressKey('1')">1</button>
+                <button onclick="app.pressKey('2')">2</button>
+                <button onclick="app.pressKey('3')">3</button>
+                <button onclick="app.pressKey('4')">4</button>
+                <button onclick="app.pressKey('5')">5</button>
+                <button onclick="app.pressKey('6')">6</button>
+                <button onclick="app.pressKey('7')">7</button>
+                <button onclick="app.pressKey('8')">8</button>
+                <button onclick="app.pressKey('9')">9</button>
+                <button class="key-clear" onclick="app.clearPin()">C</button>
+                <button onclick="app.pressKey('0')">0</button>
+                <button class="key-enter" onclick="app.submitPin()"><i class="ri-check-line"></i></button>
+            </div>
+            <p id="login-error" class="error-text"></p>
+        </div>
+
+        <!-- SCREEN: MAIN MENU -->
+        <div id="screen-menu" class="screen hidden">
+            <h2>Main Menu</h2>
+            <div class="menu-grid">
+                <button class="menu-btn" onclick="app.showScreen('screen-balance')">
+                    <i class="ri-wallet-3-line"></i> Check Balance
+                </button>
+                <button class="menu-btn" onclick="app.showScreen('screen-deposit')">
+                    <i class="ri-download-line"></i> Deposit Money
+                </button>
+                <button class="menu-btn" onclick="app.showScreen('screen-withdraw')">
+                    <i class="ri-upload-line"></i> Withdraw Money
+                </button>
+                <button class="menu-btn" onclick="app.showScreen('screen-statement')">
+                    <i class="ri-file-list-3-line"></i> Mini Statement
+                </button>
+                <button class="menu-btn" onclick="app.showScreen('screen-changepin')">
+                    <i class="ri-lock-password-line"></i> Change PIN
+                </button>
+                <button class="menu-btn logout" onclick="app.logout()">
+                    <i class="ri-logout-box-r-line"></i> Exit
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN: CHECK BALANCE -->
+        <div id="screen-balance" class="screen hidden">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')"><i class="ri-arrow-left-line"></i></button>
+            <h2>Current Balance</h2>
+            <div class="balance-display">
+                <span class="currency">Rs.</span>
+                <span id="balance-amount" class="amount">0</span>
+            </div>
+            <button class="btn-primary mt-4" onclick="app.showScreen('screen-menu')">Done</button>
+        </div>
+
+        <!-- SCREEN: DEPOSIT -->
+        <div id="screen-deposit" class="screen hidden">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')"><i class="ri-arrow-left-line"></i></button>
+            <h2>Deposit Money</h2>
+            <div class="input-group">
+                <span class="currency-symbol">Rs.</span>
+                <input type="number" id="deposit-input" placeholder="Enter amount" min="1" step="1">
+            </div>
+            <button class="btn-primary" onclick="app.depositMoney()">Deposit</button>
+        </div>
+
+        <!-- SCREEN: WITHDRAW -->
+        <div id="screen-withdraw" class="screen hidden">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')"><i class="ri-arrow-left-line"></i></button>
+            <h2>Withdraw Money</h2>
+            <div class="input-group">
+                <span class="currency-symbol">Rs.</span>
+                <input type="number" id="withdraw-input" placeholder="Enter amount" min="1" step="1">
+            </div>
+            <button class="btn-primary" onclick="app.withdrawMoney()">Withdraw</button>
+        </div>
+
+        <!-- SCREEN: MINI STATEMENT -->
+        <div id="screen-statement" class="screen hidden">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')"><i class="ri-arrow-left-line"></i></button>
+            <h2>Mini Statement</h2>
+            <div class="statement-card">
+                <div class="statement-row">
+                    <span>Last Deposit</span>
+                    <span class="text-green">+ Rs. <span id="stmt-deposit">0</span></span>
+                </div>
+                <div class="statement-row">
+                    <span>Last Withdrawal</span>
+                    <span class="text-red">- Rs. <span id="stmt-withdraw">0</span></span>
+                </div>
+                <hr>
+                <div class="statement-row bold">
+                    <span>Current Balance</span>
+                    <span>Rs. <span id="stmt-balance">0</span></span>
+                </div>
+            </div>
+            <button class="btn-primary mt-4" onclick="app.showScreen('screen-menu')">Done</button>
+        </div>
+
+        <!-- SCREEN: CHANGE PIN -->
+        <div id="screen-changepin" class="screen hidden">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')"><i class="ri-arrow-left-line"></i></button>
+            <h2>Change PIN</h2>
+            
+            <div class="pin-form">
+                <label>Current PIN</label>
+                <input type="password" id="current-pin-input" maxlength="4" placeholder="****">
+                
+                <label class="mt-4">New PIN</label>
+                <input type="password" id="new-pin-input" maxlength="4" placeholder="****">
+                
+                <button class="btn-primary mt-4" onclick="app.changePin()">Update PIN</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: LOCKED -->
+        <div id="screen-locked" class="screen hidden">
+            <div class="icon-container text-red">
+                <i class="ri-lock-fill"></i>
+            </div>
+            <h2>Account Locked</h2>
+            <p>Too many incorrect attempts.</p>
+            <p class="mt-2 text-muted">Please contact your bank branch for assistance.</p>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
